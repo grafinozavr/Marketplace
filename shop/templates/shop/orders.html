@@ -1,0 +1,14 @@
+{% extends 'shop/base.html' %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<h1>Мои заказы</h1>
+{% for order in orders %}
+<div class="card">
+    <h3>Заказ №{{ order.pk }} — {{ order.get_status_display }}</h3>
+    <p class="muted">{{ order.created_at|date:"d.m.Y H:i" }} · Сумма: {{ order.total_price }} руб.</p>
+    <a class="btn" href="{% url 'shop:order_detail' order.pk %}">Подробнее</a>
+</div>
+{% empty %}
+<p>Заказов пока нет.</p>
+{% endfor %}
+{% endblock %}

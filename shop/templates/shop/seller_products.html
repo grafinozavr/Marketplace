@@ -1,0 +1,27 @@
+{% extends 'shop/base.html' %}
+{% block title %}Мои товары{% endblock %}
+{% block content %}
+<h1>Товары магазина «{{ request.user.seller.shop_name }}»</h1>
+<p><a class="btn" href="{% url 'shop:product_create' %}">+ Добавить товар</a></p>
+<table>
+    <tr><th>Название</th><th>Категории</th><th>Цена</th><th>Остаток</th><th>В продаже</th><th>Действия</th></tr>
+    {% for product in products %}
+    <tr>
+        <td><a href="{% url 'shop:product_detail' product.pk %}">{{ product.name }}</a></td>
+        <td>{% for c in product.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{{ product.price }} руб.</td>
+        <td>{{ product.stock }}</td>
+        <td>{{ product.is_active|yesno:"да,нет" }}</td>
+        <td>
+            <a class="btn" href="{% url 'shop:product_edit' product.pk %}">Изменить</a>
+            <form class="inline" method="post" action="{% url 'shop:product_delete' product.pk %}">
+                {% csrf_token %}
+                <button class="btn danger" type="submit" onclick="return confirm('Удалить товар?')">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">Товаров пока нет. Добавьте первый товар.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

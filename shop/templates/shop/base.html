@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Маркетплейс{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; }
+        header { background: #2c3e50; color: #fff; padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+        header a { color: #fff; text-decoration: none; }
+        header a:hover { text-decoration: underline; }
+        main { max-width: 1000px; margin: 20px auto; padding: 0 15px; }
+        .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; margin-bottom: 12px; }
+        .messages { list-style: none; padding: 0; }
+        .messages li { padding: 8px 12px; margin-bottom: 6px; border-radius: 4px; }
+        .messages .success { background: #d4edda; }
+        .messages .error { background: #f8d7da; }
+        .messages .warning { background: #fff3cd; }
+        .btn { display: inline-block; padding: 6px 14px; background: #3498db; color: #fff; border: none; border-radius: 4px; text-decoration: none; cursor: pointer; }
+        .btn.danger { background: #e74c3c; }
+        table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 12px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .muted { color: #777; font-size: 0.9em; }
+        .rating { color: #f39c12; font-weight: bold; }
+        .inline { display: inline; }
+    </style>
+</head>
+<body>
+<header>
+    <a href="{% url 'shop:index' %}"><strong>Маркетплейс</strong></a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'shop:cart' %}">Корзина</a>
+        <a href="{% url 'shop:my_orders' %}">Мои заказы</a>
+        {% if user.seller %}
+            <a href="{% url 'shop:seller_products' %}">Мои товары</a>
+            <a href="{% url 'shop:seller_orders' %}">Заказы магазина</a>
+        {% endif %}
+        <span style="margin-left: auto;">{{ user.username }}</span>
+        <form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}
+            <button class="btn" type="submit">Выйти</button>
+        </form>
+    {% else %}
+        <span style="margin-left: auto;"></span>
+        <a href="{% url 'shop:register' %}">Регистрация</a>
+        <a href="{% url 'login' %}">Войти</a>
+    {% endif %}
+</header>
+<main>
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

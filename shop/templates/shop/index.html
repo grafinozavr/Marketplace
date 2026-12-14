@@ -1,0 +1,45 @@
+{% extends 'shop/base.html' %}
+{% block title %}Каталог товаров{% endblock %}
+{% block content %}
+<h1>Каталог товаров</h1>
+
+<form method="get" class="card">
+    <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию и описанию" size="30">
+    <select name="category">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if c.id|stringformat:"s" == category_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+    </select>
+    <input type="number" step="0.01" min="0" name="min_price" value="{{ min_price }}" placeholder="Цена от" style="width:100px">
+    <input type="number" step="0.01" min="0" name="max_price" value="{{ max_price }}" placeholder="Цена до" style="width:100px">
+    <select name="rating">
+        <option value="">Любой рейтинг</option>
+        <option value="5" {% if rating == '5' %}selected{% endif %}>от 5 звёзд</option>
+        <option value="4" {% if rating == '4' %}selected{% endif %}>от 4 звёзд</option>
+        <option value="3" {% if rating == '3' %}selected{% endif %}>от 3 звёзд</option>
+    </select>
+    <button class="btn" type="submit">Найти</button>
+</form>
+
+{% for product in products %}
+<div class="card">
+    <h3><a href="{% url 'shop:product_detail' product.pk %}">{{ product.name }}</a></h3>
+    <p>{{ product.description|truncatewords:20 }}</p>
+    <p>
+        <span class="rating">{% if product.avg_rating %}{{ product.avg_rating|floatformat:1 }} ★{% else %}нет оценок{% endif %}</span>
+        |
+        {% for c in product.categories.all %}<a href="?category={{ c.id }}">{{ c.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    <p><strong>{{ product.price }} руб.</strong> · Продавец: {{ product.seller.shop_name }} · В наличии: {{ product.stock }}</p>
+    {% if user.is_authenticated %}
+    <form class="inline" method="post" action="{% url 'shop:add_to_cart' product.pk %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">В корзину</button>
+    </form>
+    {% endif %}
+</div>
+{% empty %}
+<p>Товары не найдены.</p>
+{% endfor %}
+{% endblock %}

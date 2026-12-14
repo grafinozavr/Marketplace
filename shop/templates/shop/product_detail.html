@@ -1,0 +1,52 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>{{ product.name }}</h1>
+    <p>
+        {% for c in product.categories.all %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        · <span class="muted">Продавец: {{ product.seller.shop_name }}</span>
+    </p>
+    <p>{{ product.description|linebreaksbr }}</p>
+    <p><strong>{{ product.price }} руб.</strong> · В наличии: {{ product.stock }} шт.
+       {% if product.average_rating %} · <span class="rating">Рейтинг: {{ product.average_rating }} ★ ({{ product.reviews.count }} отзывов)</span>{% endif %}
+    </p>
+    {% if user.is_authenticated and user.seller and user.seller == product.seller %}
+        <a class="btn" href="{% url 'shop:product_edit' product.pk %}">Изменить товар</a>
+    {% endif %}
+    {% if user.is_authenticated and user.seller != product.seller and product.stock > 0 %}
+    <form class="inline" method="post" action="{% url 'shop:add_to_cart' product.pk %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">В корзину</button>
+    </form>
+    {% endif %}
+</div>
+
+<h2>Отзывы</h2>
+{% if can_review %}
+<form method="post" action="{% url 'shop:add_review' product.pk %}" class="card">
+    {% csrf_token %}
+    {{ review_form.as_p }}
+    <button class="btn" type="submit">Оставить отзыв</button>
+</form>
+{% elif user.is_authenticated %}
+<p class="muted">Вы уже оставляли отзыв на этот товар.</p>
+{% endif %}
+
+{% for review in reviews %}
+<div class="card">
+    <strong>{{ review.author.username }}</strong>
+    <span class="rating">{{ review.rating }} ★</span>
+    <span class="muted">{{ review.created_at|date:"d.m.Y H:i" }}</span>
+    <p>{{ review.text }}</p>
+    {% if review.author == user %}
+    <form class="inline" method="post" action="{% url 'shop:delete_review' review.pk %}">
+        {% csrf_token %}
+        <button class="btn danger" type="submit" onclick="return confirm('Удалить ваш отзыв?')">Удалить мой отзыв</button>
+    </form>
+    {% endif %}
+</div>
+{% empty %}
+<p class="muted">Отзывов пока нет.</p>
+{% endfor %}
+{% endblock %}

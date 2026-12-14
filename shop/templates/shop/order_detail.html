@@ -1,0 +1,27 @@
+{% extends 'shop/base.html' %}
+{% block title %}Заказ №{{ order.pk }}{% endblock %}
+{% block content %}
+<h1>Заказ №{{ order.pk }} — {{ order.get_status_display }}</h1>
+<p class="muted">Оформлен: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+<p><strong>Адрес доставки:</strong> {{ order.address }}<br>
+   <strong>Телефон:</strong> {{ order.phone }}</p>
+
+<h3>Распределение по продавцам</h3>
+{% for seller, items in groups %}
+<h4>{{ seller.shop_name }}</h4>
+<table>
+    <tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+    {% for item in items %}
+    <tr>
+        <td><a href="{% url 'shop:product_detail' item.product.pk %}">{{ item.product_name }}</a></td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.price }} руб.</td>
+        <td>{{ item.total_price }} руб.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endfor %}
+<p><strong>Итого по заказу: {{ total }} руб.</strong></p>
+<p>Оставить отзыв можно на странице товара после доставки.</p>
+<a href="{% url 'shop:my_orders' %}">← К списку заказов</a>
+{% endblock %}

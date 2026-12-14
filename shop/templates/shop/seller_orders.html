@@ -1,0 +1,40 @@
+{% extends 'shop/base.html' %}
+{% block title %}Заказы магазина{% endblock %}
+{% block content %}
+<h1>Заказы магазина «{{ request.user.seller.shop_name }}»</h1>
+<p class="muted">Вы видите только позиции со своими товарами — распределение заказов между продавцами.</p>
+
+{% for order, items, items_total in groups %}
+<div class="card">
+    <h3>Заказ №{{ order.pk }} — {{ order.get_status_display }}</h3>
+    <p class="muted">
+        Покупатель: {{ order.buyer.username }} ·
+        {{ order.created_at|date:"d.m.Y H:i" }}<br>
+        Адрес: {{ order.address }} · Телефон: {{ order.phone }}
+    </p>
+    <table>
+        <tr><th>Товар</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.price }} руб.</td>
+            <td>{{ item.total_price }} руб.</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p><strong>Сумма вашей части заказа: {{ items_total }} руб.</strong></p>
+    <form class="inline" method="post" action="{% url 'shop:order_change_status' order.pk %}">
+        {% csrf_token %}
+        <select name="status">
+            {% for value, label in statuses %}
+            <option value="{{ value }}" {% if value == order.status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn" type="submit">Обновить статус</button>
+    </form>
+</div>
+{% empty %}
+<p>Заказов для вашего магазина пока нет.</p>
+{% endfor %}
+{% endblock %}
